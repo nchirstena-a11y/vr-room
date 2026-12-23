@@ -1,0 +1,692 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern Interior | Interactive VR Studio</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #172b30;
+}
+
+#panel {
+  position: fixed;
+  z-index: 9999;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96%, 850px);
+  padding: 13px 16px;
+  color: #f8f4eb;
+  background: rgba(25, 43, 43, .94);
+  border: 1px solid rgba(224, 202, 163, .45);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px #0004;
+  backdrop-filter: blur(12px);
+}
+
+#heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+#heading strong {
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+#heading span {
+  color: #d8c2a0;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.section-label {
+  color: #d8c2a0;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin: 9px 0 6px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+button {
+  border: 1px solid #8e9a8b;
+  border-radius: 7px;
+  padding: 9px 12px;
+  color: #f8f4eb;
+  background: #354d49;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  background: #a3a98b;
+  color: #192b2b;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+.vr-button {
+  background: #b98260;
+  border-color: #e4c9a6;
+  color: white;
+}
+
+.exit-button {
+  background: #8b4942;
+}
+
+#status {
+  display: block;
+  margin-top: 8px;
+  color: #e4c9a6;
+  font-size: 11px;
+  min-height: 13px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width:600px) {
+  #panel {
+    top: 5px;
+    padding: 8px;
+  }
+
+  #heading strong {
+    font-size: 11px;
+  }
+
+  button {
+    padding: 8px 9px;
+    font-size: 10px;
+  }
+
+  .section-label {
+    margin-top: 6px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="panel">
+
+  <div id="heading">
+    <strong>INTERIOR DESIGN STUDIO</strong>
+    <span>WEEK 08 / INTERACTIVE VR</span>
+  </div>
+
+  <div id="design">
+
+    <div class="section-label">CHAIR FINISH</div>
+    <div class="controls">
+      <button onclick="color('#B95E4D')">Red Chair</button>
+      <button onclick="color('#315F83')">Blue Chair</button>
+    </div>
+
+    <div class="section-label">FURNITURE LAYOUT</div>
+    <div class="controls">
+      <button onclick="moveChair(-1.35)">Layout A</button>
+      <button onclick="moveChair(1.35)">Layout B</button>
+    </div>
+
+    <div class="section-label">WALL FINISH</div>
+    <div class="controls">
+      <button onclick="wall('#E8DCC8')">Beige Wall</button>
+      <button onclick="wall('#A8BBA2')">Green Wall</button>
+      <button onclick="resetRoom()">Reset Design</button>
+    </div>
+
+  </div>
+
+  <div class="section-label">VIRTUAL REALITY</div>
+  <div class="controls">
+    <button class="vr-button" id="enter">ENTER VR</button>
+    <button class="exit-button" id="exit" hidden>EXIT VR</button>
+    <button id="reset" hidden>RECENTER</button>
+  </div>
+
+  <span id="status">Explore the room and customize your design.</span>
+</div>
+
+
+<a-scene
+  vr-mode-ui="enabled: false"
+  background="color: #D9E8F0"
+  renderer="colorManagement: true; antialias: true"
+  shadow="type: pcfsoft">
+
+  <!-- LIGHTING -->
+  <a-entity light="type: ambient; intensity: 0.8"></a-entity>
+
+  <a-entity
+    light="type: directional; intensity: 0.85"
+    position="-3 5 3">
+  </a-entity>
+
+  <a-entity
+    light="type: point; intensity: 0.45; distance: 8; decay: 2"
+    position="0 2.7 -2">
+  </a-entity>
+
+  <!-- FLOOR -->
+  <a-box
+    position="0 -0.05 -2"
+    width="5" height="0.1" depth="4"
+    color="#CDB69A">
+  </a-box>
+
+  <!-- FLOOR WOOD DETAILS -->
+  <a-box position="0 0.006 -1.7"
+    width="0.018" height="0.008" depth="3.5"
+    color="#A78D70"></a-box>
+
+  <a-box position="-0.9 0.006 -1.7"
+    width="0.012" height="0.008" depth="3.5"
+    color="#A78D70"></a-box>
+
+  <a-box position="0.9 0.006 -1.7"
+    width="0.012" height="0.008" depth="3.5"
+    color="#A78D70"></a-box>
+
+  <!-- BACK WALL -->
+  <a-box
+    id="backWall"
+    position="0 1.5 -4"
+    width="5" height="3" depth="0.1"
+    color="#E8DCC8">
+  </a-box>
+
+  <!-- SIDE WALLS -->
+  <a-box
+    position="-2.5 1.5 -2"
+    width="0.1" height="3" depth="4"
+    color="#D5DDD3">
+  </a-box>
+
+  <a-box
+    position="2.5 1.5 -2"
+    width="0.1" height="3" depth="4"
+    color="#D5DDD3">
+  </a-box>
+
+  <!-- CEILING -->
+  <a-box
+    position="0 3.05 -2"
+    width="5" height="0.1" depth="4"
+    color="#F0E9DC">
+  </a-box>
+
+  <!-- BACK WALL ARCHITECTURAL PANELS -->
+  <a-box position="-1.85 1.5 -3.935"
+    width="0.045" height="2.8" depth="0.035"
+    color="#9A7659"></a-box>
+
+  <a-box position="1.85 1.5 -3.935"
+    width="0.045" height="2.8" depth="0.035"
+    color="#9A7659"></a-box>
+
+  <!-- VERTICAL WOOD SLATS -->
+  <a-box position="-1.45 1.5 -3.94"
+    width="0.045" height="2.35" depth="0.04"
+    color="#A77B55"></a-box>
+
+  <a-box position="-1.27 1.5 -3.94"
+    width="0.045" height="2.35" depth="0.04"
+    color="#A77B55"></a-box>
+
+  <a-box position="-1.09 1.5 -3.94"
+    width="0.045" height="2.35" depth="0.04"
+    color="#A77B55"></a-box>
+
+  <a-box position="1.09 1.5 -3.94"
+    width="0.045" height="2.35" depth="0.04"
+    color="#A77B55"></a-box>
+
+  <a-box position="1.27 1.5 -3.94"
+    width="0.045" height="2.35" depth="0.04"
+    color="#A77B55"></a-box>
+
+  <a-box position="1.45 1.5 -3.94"
+    width="0.045" height="2.35" depth="0.04"
+    color="#A77B55"></a-box>
+
+  <!-- WALL ART FRAME -->
+  <a-box position="0 2.05 -3.90"
+    width="1.15" height="0.9" depth="0.045"
+    color="#9B7655"></a-box>
+
+  <a-box position="0 2.05 -3.87"
+    width="1.04" height="0.79" depth="0.025"
+    color="#E5D7BD"></a-box>
+
+  <!-- ABSTRACT ART -->
+  <a-circle position="-0.16 2.12 -3.85"
+    radius="0.23" color="#A8BBA2"></a-circle>
+
+  <a-circle position="0.16 1.96 -3.84"
+    radius="0.15" color="#B98260"></a-circle>
+
+  <!-- CEILING LIGHT -->
+  <a-cylinder position="0 2.98 -2"
+    radius="0.22" height="0.035"
+    color="#D7BD91"></a-cylinder>
+
+  <a-cylinder position="0 2.85 -2"
+    radius="0.11" height="0.2"
+    color="#A77B55"></a-cylinder>
+
+  <a-sphere position="0 2.73 -2"
+    radius="0.12"
+    material="color: #F5DCA9; emissive: #F5DCA9; emissiveIntensity: 0.35">
+  </a-sphere>
+
+  <!-- AREA RUG -->
+  <a-cylinder
+    position="0 0.025 -2.4"
+    radius="1.35"
+    height="0.035"
+    rotation="0 0 0"
+    color="#D9C9B2">
+  </a-cylinder>
+
+  <a-cylinder
+    position="0 0.046 -2.4"
+    radius="1.15"
+    height="0.008"
+    color="#C4AD91">
+  </a-cylinder>
+
+  <!-- CHAIR -->
+  <a-entity id="chair" position="0 0 -2">
+
+    <!-- SEAT -->
+    <a-box class="chairColor"
+      position="0 0.53 0"
+      width="1" height="0.16" depth="1"
+      color="#B95E4D">
+    </a-box>
+
+    <!-- BACKREST -->
+    <a-box class="chairColor"
+      position="0 1.05 -0.43"
+      width="1" height="1.05" depth="0.13"
+      color="#B95E4D">
+    </a-box>
+
+    <!-- SEAT CUSHION -->
+    <a-box class="chairColor"
+      position="0 0.63 0.02"
+      width="0.86" height="0.06" depth="0.82"
+      color="#B95E4D">
+    </a-box>
+
+    <!-- CHAIR LEGS -->
+    <a-box position="-0.4 0.25 -0.4"
+      width="0.1" height="0.5" depth="0.1"
+      color="#76563E"></a-box>
+
+    <a-box position="0.4 0.25 -0.4"
+      width="0.1" height="0.5" depth="0.1"
+      color="#76563E"></a-box>
+
+    <a-box position="-0.4 0.25 0.4"
+      width="0.1" height="0.5" depth="0.1"
+      color="#76563E"></a-box>
+
+    <a-box position="0.4 0.25 0.4"
+      width="0.1" height="0.5" depth="0.1"
+      color="#76563E"></a-box>
+
+  </a-entity>
+
+  <!-- SIDE TABLE -->
+  <a-cylinder
+    position="-1.45 0.48 -2.25"
+    radius="0.38"
+    height="0.07"
+    color="#A77B55">
+  </a-cylinder>
+
+  <a-cylinder
+    position="-1.45 0.23 -2.25"
+    radius="0.055"
+    height="0.45"
+    color="#76563E">
+  </a-cylinder>
+
+  <a-cylinder
+    position="-1.45 0.035 -2.25"
+    radius="0.23"
+    height="0.035"
+    color="#76563E">
+  </a-cylinder>
+
+  <!-- DECORATIVE VASE -->
+  <a-cylinder
+    position="-1.45 0.65 -2.25"
+    radius="0.09"
+    height="0.28"
+    color="#E4D5BE">
+  </a-cylinder>
+
+  <a-sphere
+    position="-1.45 0.82 -2.25"
+    radius="0.09"
+    color="#A8BBA2">
+  </a-sphere>
+
+  <!-- INDOOR PLANT -->
+  <a-cylinder
+    position="2 0.25 -3.35"
+    radius="0.22"
+    height="0.45"
+    color="#B98260">
+  </a-cylinder>
+
+  <a-cylinder
+    position="2 0.48 -3.35"
+    radius="0.15"
+    height="0.08"
+    color="#795B45">
+  </a-cylinder>
+
+  <a-cylinder
+    position="2 1.05 -3.35"
+    radius="0.025"
+    height="1.1"
+    color="#687D5D">
+  </a-cylinder>
+
+  <a-sphere position="1.78 1.15 -3.35"
+    radius="0.22" color="#829875"></a-sphere>
+
+  <a-sphere position="2.2 1.35 -3.35"
+    radius="0.25" color="#9AAA83"></a-sphere>
+
+  <a-sphere position="2 1.55 -3.35"
+    radius="0.23" color="#748B68"></a-sphere>
+
+  <!-- CAMERA -->
+  <a-camera
+    id="view"
+    position="0 1.6 0"
+    look-controls="magicWindowTrackingEnabled: false"
+    wasd-controls="acceleration: 18">
+  </a-camera>
+
+</a-scene>
+
+
+<script>
+
+// =====================================
+// DESIGN INTERACTION
+// =====================================
+
+const chair = document.querySelector("#chair");
+const backWall = document.querySelector("#backWall");
+
+function color(c) {
+  document.querySelectorAll(".chairColor").forEach(el => {
+    el.setAttribute("color", c);
+  });
+}
+
+function moveChair(x) {
+  chair.setAttribute("position", {x: x, y: 0, z: -2});
+}
+
+function wall(c) {
+  backWall.setAttribute("color", c);
+}
+
+function resetRoom() {
+  color("#B95E4D");
+  moveChair(0);
+  wall("#E8DCC8");
+}
+
+
+// =====================================
+// VR ELEMENTS
+// =====================================
+
+const scene = document.querySelector("a-scene");
+const view = document.querySelector("#view");
+
+const enter = document.querySelector("#enter");
+const exit = document.querySelector("#exit");
+const reset = document.querySelector("#reset");
+const status = document.querySelector("#status");
+
+scene.addEventListener("loaded", () => {
+
+  const T = AFRAME.THREE;
+  const renderer = scene.renderer;
+  const stereo = new T.StereoCamera();
+
+  stereo.eyeSep = 0.064;
+  stereo.aspect = 0.5;
+
+  const original = renderer.render.bind(renderer);
+  const size = new T.Vector2();
+
+  let active = false;
+  let saved = null;
+  let raw = null;
+  let reference = null;
+
+  const euler = new T.Euler();
+  const q = new T.Quaternion();
+  const z = new T.Vector3(0, 0, 1);
+
+  const fix = new T.Quaternion(
+    -Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)
+  );
+
+  const rad = T.MathUtils.degToRad;
+
+
+  // PHONE ORIENTATION
+  function orientation(e) {
+
+    if (
+      e.alpha == null ||
+      e.beta == null ||
+      e.gamma == null
+    ) return;
+
+    const angle =
+      screen.orientation?.angle ??
+      window.orientation ??
+      0;
+
+    euler.set(
+      rad(e.beta),
+      rad(e.alpha),
+      -rad(e.gamma),
+      "YXZ"
+    );
+
+    raw = new T.Quaternion()
+      .setFromEuler(euler)
+      .multiply(fix)
+      .multiply(
+        q.setFromAxisAngle(z, -rad(angle))
+      );
+
+    if (!reference) {
+      reference = raw.clone();
+      status.textContent = "Tracking active";
+    }
+
+    view.object3D.quaternion.copy(
+      saved.rotation.clone().multiply(
+        reference.clone().invert().multiply(raw)
+      )
+    );
+  }
+
+
+  // STEREOSCOPIC RENDERING
+  renderer.render = function(world, camera) {
+
+    if (!active || camera !== scene.camera) {
+      return original(world, camera);
+    }
+
+    camera.updateMatrixWorld(true);
+    stereo.update(camera);
+
+    renderer.getSize(size);
+
+    const w = Math.floor(size.x / 2);
+    const h = size.y;
+
+    renderer.setScissorTest(true);
+
+    // LEFT EYE
+    renderer.setViewport(0, 0, w, h);
+    renderer.setScissor(0, 0, w, h);
+    original(world, stereo.cameraL);
+
+    // RIGHT EYE
+    renderer.setViewport(w, 0, size.x - w, h);
+    renderer.setScissor(w, 0, size.x - w, h);
+    original(world, stereo.cameraR);
+
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, size.x, h);
+  };
+
+
+  // ENTER VR
+  enter.onclick = async () => {
+
+    if (!window.isSecureContext) {
+      status.textContent = "Please use the HTTPS website.";
+      return;
+    }
+
+    if (!window.DeviceOrientationEvent) {
+      status.textContent = "Device orientation is unavailable.";
+      return;
+    }
+
+    try {
+
+      if (
+        typeof DeviceOrientationEvent.requestPermission === "function"
+      ) {
+        const permission =
+          await DeviceOrientationEvent.requestPermission();
+
+        if (permission !== "granted") {
+          status.textContent = "Motion permission denied.";
+          return;
+        }
+      }
+
+    } catch (error) {
+      status.textContent = "Sensor permission failed.";
+      return;
+    }
+
+    saved = {
+      rotation: view.object3D.quaternion.clone()
+    };
+
+    reference = null;
+    raw = null;
+
+    view.setAttribute("look-controls", "enabled", false);
+    view.setAttribute("wasd-controls", "enabled", false);
+
+    active = true;
+
+    document.querySelector("#design").hidden = true;
+    enter.hidden = true;
+    exit.hidden = false;
+    reset.hidden = false;
+
+    status.textContent =
+      "VR active. Hold your phone horizontally.";
+
+    window.addEventListener(
+      "deviceorientation",
+      orientation
+    );
+  };
+
+
+  // RECENTER
+  reset.onclick = () => {
+
+    if (raw) {
+      reference = raw.clone();
+      status.textContent = "View recentered.";
+    } else {
+      status.textContent = "Waiting for orientation data.";
+    }
+
+  };
+
+
+  // EXIT VR
+  exit.onclick = () => {
+
+    active = false;
+
+    window.removeEventListener(
+      "deviceorientation",
+      orientation
+    );
+
+    if (saved) {
+      view.object3D.quaternion.copy(saved.rotation);
+    }
+
+    view.setAttribute("look-controls", "enabled", true);
+    view.setAttribute("wasd-controls", "enabled", true);
+
+    document.querySelector("#design").hidden = false;
+
+    enter.hidden = false;
+    exit.hidden = true;
+    reset.hidden = true;
+
+    status.textContent = "Normal view restored.";
+
+  };
+
+});
+
+</script>
+
+</body>
+</html>
