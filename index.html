@@ -8,47 +8,19 @@
 
   <title>Virtual Room - VR Experience</title>
 
-  <!-- A-Frame -->
-  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <!-- A-Frame 1.4.2: Cardboard compatibility -->
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
 
   <!-- A-Frame Extras -->
-  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.0/dist/aframe-extras.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.1/dist/aframe-extras.min.js"></script>
 
-  <!-- VR Button Styling -->
-  <style>
-    body {
-      margin: 0;
-      overflow: hidden;
-    }
-
-    #vr-entry-button {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 99999;
-      padding: 14px 26px;
-      background: #A3A98B;
-      color: white;
-      border: 2px solid white;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      font-family: Arial, sans-serif;
-      cursor: pointer;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.25);
-    }
-
-    #vr-entry-button:hover {
-      background: #858D6D;
-    }
-  </style>
 </head>
 
 <body>
 
   <a-scene
     background="color: #D9E8F0"
-    vr-mode-ui="enabled: false"
+    vr-mode-ui="enabled: true; cardboardModeEnabled: true"
     renderer="colorManagement: true">
 
     <!-- LIGHTING -->
@@ -98,7 +70,7 @@
     </a-box>
 
     <!-- CHAIR -->
-    <a-entity position="1.2 0 -2">
+    <a-entity id="chair" position="1.2 0 -2">
 
       <a-box
         position="0 0.5 0"
@@ -193,7 +165,7 @@
     <!-- PLAYER RIG -->
     <a-entity
       id="rig"
-      movement-controls="controls: keyboard, gamepad; speed: 0.15">
+      movement-controls="controls: keyboard, gamepad, touch; speed: 0.15">
 
       <!-- CAMERA -->
       <a-camera
@@ -215,48 +187,6 @@
     </a-entity>
 
   </a-scene>
-
-  <!-- CUSTOM VR BUTTON -->
-  <button id="vr-entry-button">
-    ENTER VR
-  </button>
-
-  <!-- VR BUTTON FUNCTION -->
-  <script>
-    const vrButton = document.getElementById("vr-entry-button");
-    const scene = document.querySelector("a-scene");
-
-    vrButton.addEventListener("click", async function () {
-
-      if (!navigator.xr) {
-        alert(
-          "WebXR is not supported by this browser. A compatible VR headset and browser are required."
-        );
-        return;
-      }
-
-      try {
-        const supported =
-          await navigator.xr.isSessionSupported("immersive-vr");
-
-        if (supported) {
-          await scene.enterVR();
-        } else {
-          alert(
-            "VR mode is not available. Please connect a compatible VR headset."
-          );
-        }
-
-      } catch (error) {
-        console.error("VR Error:", error);
-
-        alert(
-          "Unable to start VR mode. Please check your browser and VR headset."
-        );
-      }
-
-    });
-  </script>
 
 </body>
 </html>
